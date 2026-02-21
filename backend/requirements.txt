@@ -1,0 +1,65 @@
+# Jarvis AI Assistant - Backend Dependencies
+
+# LangChain ecosystem
+langchain>=0.2,<0.3
+langchain-community>=0.2,<0.3
+langchain-ollama>=0.1.0
+langchain-chroma>=0.1.0
+
+# Vector database
+chromadb>=0.4.0
+
+# Web scraping
+beautifulsoup4>=4.12.0
+playwright>=1.40.0
+requests>=2.31.0
+httpx>=0.27.0
+html2text>=2024.2.0
+
+# System monitoring
+psutil>=5.9.0
+
+# WebSocket server
+websockets>=12.0
+fastapi>=0.109.0
+uvicorn>=0.27.0
+
+# Voice processing (Edge TTS - FREE, no API key!)
+edge-tts>=6.1.0
+
+# Document processing
+PyMuPDF>=1.24.0  # PDF extraction
+python-pptx>=0.6.23  # PowerPoint extraction
+
+# Audio transcription (choose one)
+openai-whisper>=20231117  # Local Whisper model (recommended)
+# SpeechRecognition>=3.10.0  # Alternative: Google Speech API
+
+# Image generation (Stable Diffusion)
+diffusers>=0.27.0  # Stable Diffusion pipelines
+transformers>=4.38.0  # Required by diffusers
+accelerate>=0.27.0  # Speed up model loading
+safetensors>=0.4.0  # Fast model loading format
+
+# Core dependencies (version locked for compatibility)
+numpy>=1.26.0,<2.0.0  # Required by langchain, chromadb - must be <2.0
+
+# Authentication & Encryption
+python-jose[cryptography]>=3.3.0  # JWT tokens
+bcrypt>=4.0.0  # Password hashing
+cryptography>=42.0.0  # Encryption for sensitive data (email passwords)
+msal>=1.28.0  # Microsoft Authentication Library (for Outlook)
+
+# Database
+pymongo>=4.6.0  # MongoDB driver
+motor>=3.3.0  # Async MongoDB driver
+
+# Object Storage
+minio>=7.2.0  # MinIO client for file storage
+
+# Utilities
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.0.0  # Settings management
+pydantic[email]>=2.5.0  # Email validation
+python-multipart>=0.0.10  # Multipart file uploads

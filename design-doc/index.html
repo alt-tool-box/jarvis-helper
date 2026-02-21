@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis AI Assistant - Backend Architecture</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Mermaid.js for flow diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                darkMode: true,
+                background: '#1a1a25',
+                primaryColor: '#2d1b4e',
+                primaryTextColor: '#e8e8ed',
+                primaryBorderColor: '#8a2be2',
+                lineColor: '#8a2be2',
+                secondaryColor: '#1b3d5c',
+                tertiaryColor: '#1b4332',
+                fontSize: '14px'
+            },
+            sequence: {
+                actorMargin: 50,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35,
+                mirrorActors: false,
+                useMaxWidth: true
+            }
+        });
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-bg-elements">
+            <img src="welcome.png" alt="" class="header-bg-left" />
+            <img src="welcome.png" alt="" class="header-bg-right" />
+        </div>
+        <div class="header-content">
+            <div class="header-logo-container">
+                <img src="logo.png" alt="JARVIS" class="header-logo" />
+                <div class="header-logo-glow"></div>
+            </div>
+            <div class="header-text">
+                <h1>J.A.R.V.I.S.</h1>
+                <p class="subtitle">Just A Rather Very Intelligent System</p>
+                <p class="header-description">Backend Architecture & Design Document</p>
+            </div>
+            <div class="header-badges">
+                <span class="version">v2.2.0</span>
+                <span class="badge-tech">FastAPI</span>
+                <span class="badge-tech">WebSocket</span>
+                <span class="badge-tech">LangChain</span>
+                <span class="badge-tech">Ollama</span>
+                <span class="badge-tech">Edge TTS</span>
+                <span class="badge-tech">Email</span>
+                <span class="badge-tech">Social Chat</span>
+                <span class="badge-tech">AI Collab</span>
+            </div>
+        </div>
+        <div class="header-particles"></div>
+    </header>
+
+    <div class="container">
+        <!-- Architecture Overview -->
+        <section class="section">
+            <h2 class="section-title">System Architecture</h2>
+            <div class="architecture-diagram">
+                <!-- Static SVG Architecture Diagram - Clean Version -->
+                <div class="svg-diagram-container">
+                    <svg viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" class="arch-svg-diagram">
+                        <defs>
+                            <marker id="arrow-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#8a2be2"/>
+                            </marker>
+                            <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#4a90d9"/>
+                            </marker>
+                            <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#00e676"/>
+                            </marker>
+                            <marker id="arrow-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#ff9500"/>
+                            </marker>
+                            <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#ff4757"/>
+                            </marker>
+                        </defs>
+                        
+                        <!-- Background -->
+                        <rect width="900" height="600" fill="#0f0f15" rx="8"/>
+                        
+                        <!-- Grid: 5 columns with 108px boxes, 35px gaps -->
+                        <!-- Columns: x=80, 223, 366, 509, 652 (center: 134, 277, 420, 563, 706) -->
+                        
+                        <!-- === ROW 1: CLIENT (y=50) === -->
+                        <rect x="330" y="35" width="160" height="50" rx="6" fill="#0d3b4d" stroke="#00d4ff" stroke-width="2"/>
+                        <text x="410" y="58" fill="#fff" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">🖥️ Electron UI</text>
+                        <text x="410" y="74" fill="#8899a6" font-family="monospace" font-size="9" text-anchor="middle">React + Vite</text>
+                        
+                        <!-- === ROW 2: API GATEWAY (y=140) === -->
+                        <rect x="250" y="125" width="110" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="305" y="148" fill="#fff" font-family="Inter, sans-serif" font-size="11" font-weight="600" text-anchor="middle">⚡ FastAPI</text>
+                        <text x="305" y="164" fill="#a0a0b0" font-family="monospace" font-size="9" text-anchor="middle">:8000</text>
+                        
+                        <rect x="460" y="125" width="110" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="515" y="148" fill="#fff" font-family="Inter, sans-serif" font-size="11" font-weight="600" text-anchor="middle">🔌 WebSocket</text>
+                        <text x="515" y="164" fill="#a0a0b0" font-family="monospace" font-size="9" text-anchor="middle">:8765</text>
+                        
+                        <!-- === ROW 3: CORE SERVICES (y=250) - 5 columns === -->
+                        <rect x="80" y="235" width="108" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="134" y="258" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🧠 AI Agent</text>
+                        <text x="134" y="274" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">LangChain</text>
+                        
+                        <rect x="223" y="235" width="108" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="277" y="258" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🔐 Auth</text>
+                        <text x="277" y="274" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">JWT</text>
+                        
+                        <rect x="366" y="235" width="108" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="420" y="258" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🎤 Voice</text>
+                        <text x="420" y="274" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">TTS / STT</text>
+                        
+                        <rect x="509" y="235" width="108" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="563" y="258" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">📁 Files</text>
+                        <text x="563" y="274" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Processor</text>
+                        
+                        <rect x="652" y="235" width="108" height="50" rx="6" fill="#2d1b4e" stroke="#8a2be2" stroke-width="2"/>
+                        <text x="706" y="258" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">📧 Email</text>
+                        <text x="706" y="274" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Gmail/Outlook</text>
+                        
+                        <!-- === ROW 4: AI/ML (y=370) - 4 columns === -->
+                        <rect x="80" y="355" width="108" height="50" rx="6" fill="#1b3d5c" stroke="#4a90d9" stroke-width="2"/>
+                        <text x="134" y="378" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🦙 Ollama</text>
+                        <text x="134" y="394" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">:11434</text>
+                        
+                        <rect x="223" y="355" width="108" height="50" rx="6" fill="#1b3d5c" stroke="#4a90d9" stroke-width="2"/>
+                        <text x="277" y="378" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">👁️ Vision</text>
+                        <text x="277" y="394" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Moondream</text>
+                        
+                        <rect x="366" y="355" width="108" height="50" rx="6" fill="#1b3d5c" stroke="#4a90d9" stroke-width="2"/>
+                        <text x="420" y="378" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🎨 SDXL</text>
+                        <text x="420" y="394" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Turbo</text>
+                        
+                        <rect x="509" y="355" width="108" height="50" rx="6" fill="#1b3d5c" stroke="#4a90d9" stroke-width="2"/>
+                        <text x="563" y="378" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🎧 Whisper</text>
+                        <text x="563" y="394" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">STT</text>
+                        
+                        <!-- === ROW 5: STORAGE & EXTERNAL (y=480) - 5 columns === -->
+                        <rect x="80" y="465" width="108" height="50" rx="6" fill="#1b4332" stroke="#00e676" stroke-width="2"/>
+                        <text x="134" y="488" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🍃 MongoDB</text>
+                        <text x="134" y="504" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">:27017</text>
+                        
+                        <rect x="223" y="465" width="108" height="50" rx="6" fill="#4a2c1b" stroke="#ff9500" stroke-width="2"/>
+                        <text x="277" y="488" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">📦 MinIO</text>
+                        <text x="277" y="504" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">:9000</text>
+                        
+                        <rect x="366" y="465" width="108" height="50" rx="6" fill="#1b4332" stroke="#00e676" stroke-width="2"/>
+                        <text x="420" y="488" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🔍 ChromaDB</text>
+                        <text x="420" y="504" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Vector</text>
+                        
+                        <rect x="509" y="465" width="108" height="50" rx="6" fill="#1b3d5c" stroke="#4a90d9" stroke-width="2"/>
+                        <text x="563" y="488" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">🔊 Edge TTS</text>
+                        <text x="563" y="504" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Microsoft</text>
+                        
+                        <rect x="652" y="465" width="108" height="50" rx="6" fill="#4a1b2c" stroke="#ff4757" stroke-width="2"/>
+                        <text x="706" y="488" fill="#fff" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle">📨 MS Graph</text>
+                        <text x="706" y="504" fill="#a0a0b0" font-family="monospace" font-size="8" text-anchor="middle">Outlook API</text>
+                        
+                        <!-- ========== CONNECTIONS ========== -->
+                        
+                        <!-- Client → FastAPI (HTTP) -->
+                        <line x1="370" y1="85" x2="305" y2="125" stroke="#8a2be2" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
+                        <text x="320" y="100" fill="#666" font-family="monospace" font-size="8">HTTP</text>
+                        
+                        <!-- Client → WebSocket (WS) -->
+                        <line x1="450" y1="85" x2="515" y2="125" stroke="#8a2be2" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
+                        <text x="490" y="100" fill="#666" font-family="monospace" font-size="8">WS</text>
+                        
+                        <!-- FastAPI → Auth -->
+                        <line x1="305" y1="175" x2="277" y2="235" stroke="#8a2be2" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
+                        
+                        <!-- WebSocket → AI Agent -->
+                        <path d="M 480 175 L 480 205 L 134 205 L 134 235" stroke="#8a2be2" stroke-width="1.5" fill="none" marker-end="url(#arrow-purple)"/>
+                        
+                        <!-- WebSocket → Voice -->
+                        <line x1="515" y1="175" x2="420" y2="235" stroke="#8a2be2" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
+                        
+                        <!-- WebSocket → Files -->
+                        <path d="M 550 175 L 550 205 L 563 205 L 563 235" stroke="#8a2be2" stroke-width="1.5" fill="none" marker-end="url(#arrow-purple)"/>
+                        
+                        <!-- AI Agent → Ollama (direct down) -->
+                        <line x1="134" y1="285" x2="134" y2="355" stroke="#4a90d9" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+                        
+                        <!-- AI Agent → ChromaDB (diagonal) -->
+                        <path d="M 160 285 L 160 320 L 420 320 L 420 355" stroke="#00e676" stroke-width="1.5" fill="none" marker-end="url(#arrow-green)"/>
+                        
+                        <!-- Vision uses Ollama -->
+                        <path d="M 240 380 L 188 380" stroke="#4a90d9" stroke-width="1.5" fill="none" marker-end="url(#arrow-blue)"/>
+                        
+                        <!-- Files → Whisper -->
+                        <line x1="563" y1="285" x2="563" y2="355" stroke="#4a90d9" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+                        
+                        <!-- Files → Vision (image analysis) -->
+                        <path d="M 530 285 L 530 320 L 277 320 L 277 355" stroke="#4a90d9" stroke-width="1.5" fill="none" marker-end="url(#arrow-blue)"/>
+                        
+                        <!-- Files → SDXL (image generation) -->
+                        <path d="M 545 285 L 545 330 L 420 330 L 420 355" stroke="#4a90d9" stroke-width="1.5" fill="none" marker-end="url(#arrow-blue)"/>
+                        
+                        <!-- Auth → MongoDB -->
+                        <path d="M 250 285 L 250 430 L 134 430 L 134 465" stroke="#00e676" stroke-width="1.5" fill="none" marker-end="url(#arrow-green)"/>
+                        
+                        <!-- AI Agent → MongoDB (chat history) -->
+                        <path d="M 110 285 L 110 430 L 120 430 L 120 465" stroke="#00e676" stroke-width="1.5" fill="none" marker-end="url(#arrow-green)"/>
+                        
+                        <!-- Files → MinIO -->
+                        <path d="M 580 285 L 580 440 L 277 440 L 277 465" stroke="#ff9500" stroke-width="1.5" fill="none" marker-end="url(#arrow-orange)"/>
+                        
+                        <!-- Voice → Edge TTS -->
+                        <path d="M 450 285 L 450 440 L 563 440 L 563 465" stroke="#4a90d9" stroke-width="1.5" fill="none" marker-end="url(#arrow-blue)"/>
+                        
+                        <!-- Email → MS Graph -->
+                        <line x1="706" y1="285" x2="706" y2="465" stroke="#ff4757" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+                        
+                        <!-- ChromaDB storage -->
+                        <line x1="420" y1="405" x2="420" y2="465" stroke="#00e676" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+                        
+                        <!-- Layer labels on left -->
+                        <text x="20" y="62" fill="#404050" font-family="monospace" font-size="9" font-weight="600">CLIENT</text>
+                        <text x="20" y="152" fill="#404050" font-family="monospace" font-size="9" font-weight="600">GATEWAY</text>
+                        <text x="20" y="262" fill="#404050" font-family="monospace" font-size="9" font-weight="600">SERVICES</text>
+                        <text x="20" y="382" fill="#404050" font-family="monospace" font-size="9" font-weight="600">AI / ML</text>
+                        <text x="20" y="492" fill="#404050" font-family="monospace" font-size="9" font-weight="600">STORAGE</text>
+                        
+                        <!-- Horizontal layer dividers (subtle) -->
+                        <line x1="80" y1="110" x2="780" y2="110" stroke="#1a1a25" stroke-width="1" stroke-dasharray="4,4"/>
+                        <line x1="80" y1="220" x2="780" y2="220" stroke="#1a1a25" stroke-width="1" stroke-dasharray="4,4"/>
+                        <line x1="80" y1="340" x2="780" y2="340" stroke="#1a1a25" stroke-width="1" stroke-dasharray="4,4"/>
+                        <line x1="80" y1="450" x2="780" y2="450" stroke="#1a1a25" stroke-width="1" stroke-dasharray="4,4"/>
+                    </svg>
+                </div>
+
+                <!-- Legend -->
+                <div class="diagram-legend">
+                    <div class="legend-item"><span class="legend-dot" style="background:#00d4ff"></span> Frontend</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#8a2be2"></span> Backend Services</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#4a90d9"></span> AI/ML Models</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#00e676"></span> Database</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#ff9500"></span> Object Storage</div>
+                    <div class="legend-item"><span class="legend-dot" style="background:#ff4757"></span> External API</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Request Flow Diagrams -->
+        <section class="section">
+            <h2 class="section-title">Request Flow Diagrams</h2>
+            
+            <!-- Image Analysis Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>📷 Image Analysis Flow</span>
+                    <span class="flow-badge image">analyze_image</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🖥️ Electron UI
+                            participant API as ⚡ FastAPI :8000
+                            participant S3 as 📦 MinIO :9000
+                            participant WS as 🔌 WebSocket :8765
+                            participant Vision as 👁️ Moondream
+                            participant DB as 🍃 MongoDB
+                            
+                            Note over UI,DB: Phase 1: File Upload
+                            UI->>+API: POST /files/upload (JWT + FormData)
+                            API->>+S3: upload_file() binary stream
+                            S3-->>-API: file_url
+                            API-->>-UI: {file_id, file_url}
+                            
+                            Note over UI,DB: Phase 2: Image Analysis
+                            UI->>+WS: analyze_image {url, prompt, chat_id}
+                            WS->>+S3: GET image bytes
+                            S3-->>-WS: image data
+                            WS->>+Vision: base64 + prompt (Ollama API)
+                            Vision-->>-WS: analysis text
+                            WS->>DB: save messages
+                            WS-->>-UI: {response, audio?}
+                    </pre>
+                </div>
+                
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">File Upload to MinIO</div>
+                            </div>
+                            <div class="step-desc">UI sends image file to FastAPI endpoint with JWT auth. File is streamed to MinIO storage.</div>
+                            <div class="step-code">POST /files/upload<br>Authorization: Bearer {token}<br>Content-Type: multipart/form-data</div>
+                        </div>
+                        
+                        <div class="step-card storage">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">MinIO Storage</div>
+                            </div>
+                            <div class="step-desc">File stored in bucket with UUID. Public URL generated for access.</div>
+                            <div class="step-code">bucket: jarvis-files<br>path: user_{id}/2026/01/11/{uuid}.png<br>returns: http://127.0.0.1:9000/...</div>
+                        </div>
+                        
+                        <div class="step-card process">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">WebSocket Analysis</div>
+                            </div>
+                            <div class="step-desc">UI sends analyze_image event with MinIO URL and user prompt to WebSocket server.</div>
+                            <div class="step-code">{"type": "analyze_image",<br> "image": "http://minio/...",<br> "prompt": "What's in this image?"}</div>
+                        </div>
+                        
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">4</div>
+                                <div class="step-title">Vision Analysis</div>
+                            </div>
+                            <div class="step-desc">Image downloaded from MinIO, converted to base64, sent to Moondream via Ollama API.</div>
+                            <div class="step-code">ollama.generate(<br>  model="moondream",<br>  images=[base64_img],<br>  prompt=user_prompt<br>)</div>
+                        </div>
+                            </div>
+                </div>
+            </div>
+
+            <!-- Document Analysis Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>📄 Document Analysis Flow (PDF/PPTX/Audio)</span>
+                    <span class="flow-badge file">analyze_file</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🖥️ Electron UI
+                            participant API as ⚡ FastAPI
+                            participant S3 as 📦 MinIO
+                            participant WS as 🔌 WebSocket
+                            participant FP as 📁 File Processor
+                            participant Parser as 🎧 Whisper/PyMuPDF
+                            participant LLM as 🦙 Ollama
+                            
+                            UI->>+API: POST /files/upload (PDF/PPTX/Audio)
+                            API->>+S3: store file
+                            S3-->>-API: file_url
+                            API-->>-UI: {file_id, file_url}
+                            
+                            UI->>+WS: analyze_file {url, prompt}
+                            WS->>+FP: process_file(url)
+                            FP->>+S3: download file
+                            S3-->>-FP: file bytes
+                            FP->>+Parser: extract content by type
+                            Parser-->>-FP: extracted text
+                            FP->>+LLM: analyze with prompt
+                            LLM-->>-FP: summary/analysis
+                            FP-->>-WS: result
+                            WS-->>-UI: {response, file_type}
+                    </pre>
+                </div>
+                
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">File Type Detection</div>
+                            </div>
+                            <div class="step-desc">Backend detects file type from extension and routes to appropriate processor.</div>
+                            <div class="step-code">if .pdf → PyMuPDF<br>if .pptx → python-pptx<br>if .mp3/.wav → Whisper<br>if .md → Direct text</div>
+                        </div>
+                        
+                        <div class="step-card process">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">Content Extraction</div>
+                            </div>
+                            <div class="step-desc">File downloaded from MinIO, content extracted using specialized library.</div>
+                            <div class="step-code">PDF: fitz.open(file_path)<br>PPTX: Presentation(file_path)<br>Audio: whisper.transcribe()</div>
+                        </div>
+                        
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">LLM Analysis</div>
+                            </div>
+                            <div class="step-desc">Extracted text (truncated to 16K chars) sent to Ollama for analysis with user's prompt.</div>
+                            <div class="step-code">llm.invoke([<br>  SystemMessage("Analyze..."),<br>  HumanMessage(content[:16000])<br>])</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Generation Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>🎨 Image Generation Flow</span>
+                    <span class="flow-badge image">generate_image</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🖥️ Electron UI
+                            participant WS as 🔌 WebSocket
+                            participant SDXL as 🎨 SDXL-Turbo
+                            participant S3 as 📦 MinIO
+                            participant DB as 🍃 MongoDB
+                            
+                            UI->>+WS: generate_image {prompt, 1024x1024}
+                            Note right of WS: /imagine prompt
+                            WS->>+SDXL: generate(prompt, 6 steps)
+                            Note right of SDXL: GPU/MPS accelerated
+                            SDXL-->>-WS: base64 PNG image
+                            
+                            par Save to storage
+                                WS->>+S3: upload_base64(image)
+                                S3-->>-WS: image_url
+                            and Save to database
+                                WS->>DB: save chat message
+                            end
+                            
+                            WS-->>-UI: {base64, image_url}
+                            Note left of UI: Display immediately
+                    </pre>
+                </div>
+                
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">Command Detection</div>
+                            </div>
+                            <div class="step-desc">UI detects /imagine or /generate prefix and sends generate_image WebSocket event.</div>
+                            <div class="step-code">/imagine a sunset over mountains<br>→ prompt: "a sunset over mountains"</div>
+                        </div>
+                        
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">SDXL-Turbo Generation</div>
+                            </div>
+                            <div class="step-desc">Stable Diffusion XL Turbo generates image in ~6 steps (GPU/MPS accelerated).</div>
+                            <div class="step-code">pipe = AutoPipelineForText2Image<br>image = pipe(prompt,<br>  width=1024, height=1024,<br>  num_inference_steps=6)</div>
+                        </div>
+                        
+                        <div class="step-card storage">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">Save to MinIO</div>
+                            </div>
+                            <div class="step-desc">Generated image uploaded to MinIO, URL stored in MongoDB chat history.</div>
+                            <div class="step-code">storage_client.upload_base64(<br>  base64_data=img_base64,<br>  filename="generated_{uuid}.png"<br>)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Mode Chat Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>🎤 Voice Mode Chat Flow</span>
+                    <span class="flow-badge voice">chat + voice_mode</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🎙️ Voice Input
+                            participant WS as 🔌 WebSocket
+                            participant Agent as 🧠 AI Agent
+                            participant LLM as 🦙 Ollama
+                            participant TTS as 🔊 Edge TTS
+                            participant DB as 🍃 MongoDB
+                            participant Speaker as 🔈 Audio Player
+                            
+                            UI->>+WS: chat {message, voice_mode: true}
+                            WS->>+Agent: process(message)
+                            
+                            opt Tool Required
+                                Agent->>Agent: execute tool (battery, web, etc.)
+                            end
+                            
+                            Agent->>+LLM: generate response (VOICE_PROMPT)
+                            LLM-->>-Agent: conversational output
+                            Agent-->>-WS: response text (URLs stripped for audio)
+                            
+                            WS->>+TTS: synthesize(response, voice, rate, pitch)
+                            TTS-->>-WS: MP3 audio bytes
+                            
+                            WS->>DB: save messages
+                            WS-->>-Speaker: {text, audio_base64}
+                            Note right of Speaker: Play audio
+                    </pre>
+                </div>
+                
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">Voice Input</div>
+                            </div>
+                            <div class="step-desc">User text (typed or transcribed) sent via WebSocket with voice_mode flag. Uses VOICE_SYSTEM_PROMPT for conversational responses.</div>
+                            <div class="step-code">{"type": "chat",<br> "message": "What's my battery?",<br> "voice_mode": true}</div>
+                        </div>
+                        
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">Agent + LLM</div>
+                            </div>
+                            <div class="step-desc">LangChain agent processes with tools, Ollama generates natural response optimized for speech (no URLs read aloud).</div>
+                            <div class="step-code">agent.chat(message, voice_mode=True)<br>→ tool: get_battery_status()<br>→ LLM: "Battery is at 85%"</div>
+                        </div>
+                        
+                        <div class="step-card process">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">Edge TTS Synthesis</div>
+                            </div>
+                            <div class="step-desc">Microsoft Edge TTS converts response to natural speech (free, 300+ voices). Configurable voice, speed, and pitch from user settings.</div>
+                            <div class="step-code">edge_tts.Communicate(<br>  text=response,<br>  voice="en-US-GuyNeural",<br>  rate="+10%", pitch="+0Hz"<br>)</div>
+                        </div>
+                    </div>
+                </div>
+                        </div>
+                        
+            <!-- Web Scraping Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>🌐 Web Scraping Flow</span>
+                    <span class="flow-badge chat">URL detection + scrape</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🖥️ User Input
+                            participant WS as 🔌 WebSocket
+                            participant Agent as 🧠 AI Agent
+                            participant Scraper as 🌐 Web Scraper
+                            participant LLM as 🦙 Ollama
+                            
+                            UI->>+WS: chat {message with URL}
+                            WS->>+Agent: process(message)
+                            
+                            Note right of Agent: Regex URL detection
+                            Agent->>Agent: detect URL in message
+                            
+                            Agent->>+Scraper: scrape_webpage(url)
+                            Scraper->>Scraper: requests.get(url)
+                            Scraper->>Scraper: BeautifulSoup parse
+                            Scraper->>Scraper: html2text convert
+                            Scraper-->>-Agent: page content (text)
+                            
+                            Agent->>+LLM: analyze with user question
+                            LLM-->>-Agent: contextual response
+                            Agent-->>-WS: summary
+                            WS-->>-UI: {response}
+                    </pre>
+                </div>
+                
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">URL Detection</div>
+                            </div>
+                            <div class="step-desc">Agent uses regex to detect URLs in user message, forces scrape_webpage tool.</div>
+                            <div class="step-code">url_pattern = r'https?://[^\s]*'<br>if re.search(url_pattern, msg):<br>  → force scrape_webpage(url)</div>
+                        </div>
+                        
+                        <div class="step-card process">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">Content Extraction</div>
+                            </div>
+                            <div class="step-desc">Requests fetches page, BeautifulSoup parses HTML, html2text converts to markdown.</div>
+                            <div class="step-code">response = requests.get(url)<br>soup = BeautifulSoup(html)<br>text = html2text.html2text()</div>
+                        </div>
+                        
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">LLM Analysis</div>
+                            </div>
+                            <div class="step-desc">Scraped content passed to LLM with user's original question for contextual response.</div>
+                            <div class="step-code">messages = [<br>  {"role": "system", "content": scraped},<br>  {"role": "user", "content": question}<br>]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email Integration Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>📧 Email Integration Flow</span>
+                    <span class="flow-badge email">Gmail / Outlook</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🖥️ Email Page
+                            participant API as ⚡ FastAPI
+                            participant Creds as 🔐 Credentials Service
+                            participant Gmail as 📧 Gmail (IMAP)
+                            participant Outlook as 📨 MS Graph API
+                            participant DB as 🍃 MongoDB
+                            participant LLM as 🦙 Ollama
+                            
+                            Note over UI,LLM: Phase 1: Authentication
+                            UI->>+API: POST /emails/credentials {email, password}
+                            API->>+Creds: encrypt & store
+                            Creds->>DB: save encrypted credentials
+                            Creds-->>-API: success
+                            API-->>-UI: {saved: true}
+                            
+                            Note over UI,LLM: Phase 2: Fetch Emails
+                            UI->>+API: GET /emails/gmail?folder=inbox
+                            API->>+Creds: get credentials
+                            Creds-->>-API: {email, password}
+                            API->>+Gmail: IMAP connect & fetch
+                            Gmail-->>-API: email list
+                            API-->>-UI: {emails: [...]}
+                            
+                            Note over UI,LLM: Phase 3: AI Chat
+                            UI->>+API: POST /emails/chat {email_id, message}
+                            API->>+LLM: analyze email + question
+                            LLM-->>-API: AI response
+                            API->>DB: save chat history
+                            API-->>-UI: {response, chat_id}
+                    </pre>
+                    </div>
+                    
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">Multi-Account Auth</div>
+                        </div>
+                            <div class="step-desc">Gmail uses App Passwords (IMAP), Outlook uses Microsoft Graph API with OAuth. Credentials encrypted with Fernet.</div>
+                            <div class="step-code">Gmail: IMAP + App Password<br>Outlook: MS Graph + OAuth<br>Encryption: cryptography.Fernet</div>
+                    </div>
+                    
+                        <div class="step-card process">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">Email Features</div>
+                            </div>
+                            <div class="step-desc">Full email management: read, send, reply, forward, drafts. Thread/conversation view with inline images proxied for CSP.</div>
+                            <div class="step-code">• Inbox listing with folders<br>• Thread conversations<br>• Send/Reply/Forward<br>• Attachments download</div>
+                    </div>
+                    
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">AI Email Chat</div>
+                        </div>
+                            <div class="step-desc">Per-email AI chat with history stored in MongoDB. Supports summarization, Q&A, and analysis with markdown rendering.</div>
+                            <div class="step-code">• Chat history per email<br>• Markdown/code in responses<br>• Context-aware Q&A<br>• ReactMarkdown rendering</div>
+                    </div>
+                    </div>
+                        </div>
+                    </div>
+
+            <!-- Multi-Source Web Search Flow -->
+            <div class="request-flow">
+                <div class="flow-title">
+                    <span>🔍 Multi-Source Web Search</span>
+                    <span class="flow-badge chat">Parallel Search</span>
+                </div>
+                
+                <div class="mermaid-flow-container">
+                    <pre class="mermaid">
+                        sequenceDiagram
+                            participant UI as 🖥️ User
+                            participant Agent as 🧠 AI Agent
+                            participant DDG as 🦆 DuckDuckGo
+                            participant Bing as 🔵 Bing
+                            participant Google as 🔴 Google
+                            participant Wiki as 📚 Wikipedia
+                            participant LLM as 🦙 Ollama
+                            
+                            UI->>+Agent: "Latest AI news 2026"
+                            Agent->>Agent: detect news/search query
+                            
+                            par Parallel Search
+                                Agent->>+DDG: search(query)
+                                DDG-->>-Agent: results
+                            and
+                                Agent->>+Bing: search(query)
+                                Bing-->>-Agent: results
+                            and
+                                Agent->>+Google: search(query)
+                                Google-->>-Agent: results
+                            and
+                                Agent->>+Wiki: search(query)
+                                Wiki-->>-Agent: results
+                            end
+                            
+                            Agent->>Agent: deduplicate & score
+                            Agent->>+LLM: synthesize with sources
+                            LLM-->>-Agent: response with URLs
+                            Agent-->>-UI: {response, sources[]}
+                    </pre>
+                </div>
+                
+                <div class="flow-steps-detail">
+                    <div class="flow-steps-grid">
+                        <div class="step-card request">
+                            <div class="step-header">
+                                <div class="step-num">1</div>
+                                <div class="step-title">Query Detection</div>
+                            </div>
+                            <div class="step-desc">Agent detects news/search queries using keyword matching and forces search_web tool.</div>
+                            <div class="step-code">keywords: news, latest, recent,<br>current, update, 2026...<br>→ force search_web()</div>
+                        </div>
+                        
+                        <div class="step-card process">
+                            <div class="step-header">
+                                <div class="step-num">2</div>
+                                <div class="step-title">Parallel Execution</div>
+                            </div>
+                            <div class="step-desc">Searches DuckDuckGo, Bing, Google, and Wikipedia in parallel using ThreadPoolExecutor for speed.</div>
+                            <div class="step-code">with ThreadPoolExecutor(4):<br>  futures = [<br>    executor.submit(ddg_search),<br>    executor.submit(bing_search),<br>    ...<br>  ]</div>
+                        </div>
+                        
+                        <div class="step-card ai">
+                            <div class="step-header">
+                                <div class="step-num">3</div>
+                                <div class="step-title">Dedup & Scoring</div>
+                            </div>
+                            <div class="step-desc">Results deduplicated by URL, scored by source credibility, and synthesized by LLM with source attribution.</div>
+                            <div class="step-code">Score: Wikipedia > News > Others<br>Dedup: URL similarity check<br>Output: Title, URL, Summary</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Details -->
+        <section class="section">
+            <h2 class="section-title">Services & Components</h2>
+            <div class="services-grid">
+                <!-- MongoDB -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon mongodb">🍃</div>
+                        <div>
+                            <div class="service-card-title">MongoDB</div>
+                            <div class="service-card-subtitle">Document Database</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Primary database for storing user accounts, chat history, and message metadata. Uses Motor for async operations.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Connection</span>
+                            <span class="detail-value">mongodb://localhost:27017</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Database</span>
+                            <span class="detail-value">jarvis</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Collections</span>
+                            <span class="detail-value">users, chats, messages, settings, email_credentials, email_chats</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Driver</span>
+                            <span class="detail-value">motor (async)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MinIO -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon minio">📦</div>
+                        <div>
+                            <div class="service-card-title">MinIO</div>
+                            <div class="service-card-subtitle">Object Storage</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">S3-compatible object storage for uploaded files (images, PDFs, audio) and generated images.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Endpoint</span>
+                            <span class="detail-value">http://127.0.0.1:9000</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Bucket</span>
+                            <span class="detail-value">jarvis-files</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Access Key</span>
+                            <span class="detail-value">minioadmin</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Secure</span>
+                            <span class="detail-value">false (HTTP)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ollama -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon ollama">🦙</div>
+                        <div>
+                            <div class="service-card-title">Ollama</div>
+                            <div class="service-card-subtitle">LLM Runtime</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Local LLM inference engine powering the AI agent. Supports multiple models for chat and vision tasks.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Base URL</span>
+                            <span class="detail-value">http://localhost:11434</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Chat Model</span>
+                            <span class="detail-value">deepseek-r1</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Vision Model</span>
+                            <span class="detail-value">moondream</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Embed Model</span>
+                            <span class="detail-value">nomic-embed-text</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edge TTS -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon edgetts">🔊</div>
+                        <div>
+                            <div class="service-card-title">Edge TTS</div>
+                            <div class="service-card-subtitle">Voice Synthesis</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Microsoft Edge TTS for free, high-quality voice synthesis with 300+ voices and multiple languages.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Provider</span>
+                            <span class="detail-value">Microsoft (Free)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Default Voice</span>
+                            <span class="detail-value">en-US-GuyNeural</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Configurable</span>
+                            <span class="detail-value">Voice, Rate, Pitch</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Output</span>
+                            <span class="detail-value">MP3 (base64)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gmail Service -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon gmail">📧</div>
+                        <div>
+                            <div class="service-card-title">Gmail Service</div>
+                            <div class="service-card-subtitle">IMAP/SMTP Integration</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Gmail integration using IMAP for reading and SMTP for sending. Supports multi-account with encrypted App Passwords.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Protocol</span>
+                            <span class="detail-value">IMAP (993) / SMTP (587)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Auth</span>
+                            <span class="detail-value">App Password (encrypted)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Features</span>
+                            <span class="detail-value">Read, Send, Drafts, Threads</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Threading</span>
+                            <span class="detail-value">X-GM-THRID / Subject match</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Outlook Service -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon outlook">📨</div>
+                        <div>
+                            <div class="service-card-title">Outlook Service</div>
+                            <div class="service-card-subtitle">Microsoft Graph API</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Outlook integration using Microsoft Graph API with OAuth. Supports multi-account via Azure AD application.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">API</span>
+                            <span class="detail-value">Microsoft Graph v1.0</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Auth</span>
+                            <span class="detail-value">Client Credentials Flow</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Config</span>
+                            <span class="detail-value">CLIENT_ID, TENANT_ID, SECRET</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Features</span>
+                            <span class="detail-value">Read, Send, Drafts, Folders</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ChromaDB -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon chromadb">🔍</div>
+                        <div>
+                            <div class="service-card-title">ChromaDB</div>
+                            <div class="service-card-subtitle">Vector Database</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Embedded vector store for semantic search and RAG (Retrieval Augmented Generation).</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Type</span>
+                            <span class="detail-value">Persistent (local)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Path</span>
+                            <span class="detail-value">data/chroma_db</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Embeddings</span>
+                            <span class="detail-value">Ollama embeddings</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FastAPI -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon fastapi">⚡</div>
+                        <div>
+                            <div class="service-card-title">FastAPI</div>
+                            <div class="service-card-subtitle">HTTP REST API</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">High-performance async HTTP server handling REST endpoints for auth, files, and health checks.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Host</span>
+                            <span class="detail-value">0.0.0.0:8000</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">CORS</span>
+                            <span class="detail-value">Enabled (all origins)</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Auth</span>
+                            <span class="detail-value">JWT Bearer Token</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WebSocket -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon websocket">🔌</div>
+                        <div>
+                            <div class="service-card-title">WebSocket Server</div>
+                            <div class="service-card-subtitle">Real-time Communication</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Bidirectional WebSocket server for real-time chat, streaming responses, and voice mode.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Host</span>
+                            <span class="detail-value">localhost:8765</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Ping Interval</span>
+                            <span class="detail-value">30 seconds</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Ping Timeout</span>
+                            <span class="detail-value">120 seconds</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Electron UI -->
+                <div class="service-card">
+                    <div class="service-card-header">
+                        <div class="service-card-icon electron">🖥️</div>
+                        <div>
+                            <div class="service-card-title">Electron UI</div>
+                            <div class="service-card-subtitle">Desktop Application</div>
+                        </div>
+                    </div>
+                    <p class="service-card-description">Cross-platform desktop application built with Electron, React, and Vite for the user interface.</p>
+                    <div class="service-card-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Framework</span>
+                            <span class="detail-value">React + Vite</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">State</span>
+                            <span class="detail-value">Context API</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Styling</span>
+                            <span class="detail-value">CSS Modules</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Agent Tools -->
+        <section class="section">
+            <h2 class="section-title">AI Agent Tools</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <div class="tool-icon">🔋</div>
+                    <div class="tool-name">Battery Status</div>
+                    <div class="tool-description">Get device battery level and charging status</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">⚡</div>
+                    <div class="tool-name">CPU Usage</div>
+                    <div class="tool-description">Monitor current CPU utilization</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">💾</div>
+                    <div class="tool-name">Memory Info</div>
+                    <div class="tool-description">Check RAM usage and availability</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">💽</div>
+                    <div class="tool-name">Disk Usage</div>
+                    <div class="tool-description">Get storage space information</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🖥️</div>
+                    <div class="tool-name">OS Info</div>
+                    <div class="tool-description">Get operating system details</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📱</div>
+                    <div class="tool-name">Installed Apps</div>
+                    <div class="tool-description">List installed applications</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🌐</div>
+                    <div class="tool-name">Web Search</div>
+                    <div class="tool-description">Multi-source search (DDG, Bing, Google, Wiki)</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📄</div>
+                    <div class="tool-name">Scrape Webpage</div>
+                    <div class="tool-description">Extract content from URLs</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🎨</div>
+                    <div class="tool-name">Image Generation</div>
+                    <div class="tool-description">Generate images with SDXL-Turbo</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">👁️</div>
+                    <div class="tool-name">Image Analysis</div>
+                    <div class="tool-description">Analyze images with Moondream</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📑</div>
+                    <div class="tool-name">PDF Processing</div>
+                    <div class="tool-description">Extract text from PDF documents</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📊</div>
+                    <div class="tool-name">PPTX Processing</div>
+                    <div class="tool-description">Extract text from PowerPoint files</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">🎧</div>
+                    <div class="tool-name">Audio Transcription</div>
+                    <div class="tool-description">Transcribe audio with Whisper</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-icon">📝</div>
+                    <div class="tool-name">Markdown Processing</div>
+                    <div class="tool-description">Parse and analyze markdown files</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- REST API Endpoints -->
+        <section class="section">
+            <h2 class="section-title">REST API Endpoints</h2>
+            <table class="endpoints-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                        <th>Auth</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/auth/register</td>
+                        <td>Register a new user account</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/auth/login</td>
+                        <td>Authenticate and get JWT token</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/auth/me</td>
+                        <td>Get current user profile</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/chats</td>
+                        <td>Create a new chat session</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/chats</td>
+                        <td>List all user chats</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/chats/{chat_id}</td>
+                        <td>Get chat by ID with messages</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge put">PUT</span></td>
+                        <td class="endpoint-path">/chats/{chat_id}</td>
+                        <td>Update chat title</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge delete">DELETE</span></td>
+                        <td class="endpoint-path">/chats/{chat_id}</td>
+                        <td>Delete a chat session</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/files/upload</td>
+                        <td>Upload file to MinIO storage</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge delete">DELETE</span></td>
+                        <td class="endpoint-path">/files/{file_id}</td>
+                        <td>Delete file from storage</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/health</td>
+                        <td>API health check with service status</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/tts</td>
+                        <td>Text-to-speech synthesis (Edge TTS)</td>
+                        <td>❌</td>
+                    </tr>
+                    <tr class="table-section-header">
+                        <td colspan="4"><strong>⚙️ Settings Endpoints</strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/settings</td>
+                        <td>Get user settings (voice, models, appearance)</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge put">PUT</span></td>
+                        <td class="endpoint-path">/settings</td>
+                        <td>Update all user settings</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge patch">PATCH</span></td>
+                        <td class="endpoint-path">/settings</td>
+                        <td>Partial update of settings</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/settings/voices</td>
+                        <td>List available Edge TTS voices</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr class="table-section-header">
+                        <td colspan="4"><strong>📧 Email Endpoints (Gmail)</strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/gmail</td>
+                        <td>List Gmail emails (with saved credentials)</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/gmail/{email_id}</td>
+                        <td>Get single email details</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/gmail/conversation/{id}</td>
+                        <td>Get email thread/conversation</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/emails/gmail/send</td>
+                        <td>Send email via Gmail SMTP</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/emails/gmail/drafts</td>
+                        <td>Save email as draft</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr class="table-section-header">
+                        <td colspan="4"><strong>📨 Email Endpoints (Outlook)</strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/outlook</td>
+                        <td>List Outlook emails (MS Graph)</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/outlook/{email_id}</td>
+                        <td>Get single email details</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/outlook/conversation/{id}</td>
+                        <td>Get email thread/conversation</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/emails/outlook/send</td>
+                        <td>Send email via MS Graph</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/emails/outlook/drafts</td>
+                        <td>Create draft in Outlook</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr class="table-section-header">
+                        <td colspan="4"><strong>💬 Email AI Chat</strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/emails/chat</td>
+                        <td>Send AI query about an email</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/chat/{email_id}</td>
+                        <td>Get chat history for email</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge delete">DELETE</span></td>
+                        <td class="endpoint-path">/emails/chat/{email_id}</td>
+                        <td>Delete email chat history</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr class="table-section-header">
+                        <td colspan="4"><strong>🔐 Email Credentials</strong></td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge post">POST</span></td>
+                        <td class="endpoint-path">/emails/credentials</td>
+                        <td>Save encrypted email credentials</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge get">GET</span></td>
+                        <td class="endpoint-path">/emails/credentials</td>
+                        <td>List saved email accounts</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method-badge delete">DELETE</span></td>
+                        <td class="endpoint-path">/emails/credentials/{provider}/{email}</td>
+                        <td>Remove saved credentials</td>
+                        <td>✅ JWT</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- WebSocket Events -->
+        <section class="section">
+            <h2 class="section-title">WebSocket Events</h2>
+            <div class="events-grid">
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction inbound">INBOUND</span>
+                        <span class="event-name">chat</span>
+                    </div>
+                    <p class="event-description">Send a text message for AI processing</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction inbound">INBOUND</span>
+                        <span class="event-name">analyze_image</span>
+                    </div>
+                    <p class="event-description">Send image URL for vision analysis</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction inbound">INBOUND</span>
+                        <span class="event-name">analyze_file</span>
+                    </div>
+                    <p class="event-description">Send file URL for processing (PDF, PPTX, audio)</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction inbound">INBOUND</span>
+                        <span class="event-name">generate_image</span>
+                    </div>
+                    <p class="event-description">Request AI image generation</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction inbound">INBOUND</span>
+                        <span class="event-name">ping</span>
+                    </div>
+                    <p class="event-description">Connection keep-alive with auth token</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction outbound">OUTBOUND</span>
+                        <span class="event-name">response</span>
+                    </div>
+                    <p class="event-description">AI response with optional audio</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction outbound">OUTBOUND</span>
+                        <span class="event-name">image_analysis</span>
+                    </div>
+                    <p class="event-description">Vision model analysis result</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction outbound">OUTBOUND</span>
+                        <span class="event-name">file_analysis</span>
+                    </div>
+                    <p class="event-description">File processing and analysis result</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction outbound">OUTBOUND</span>
+                        <span class="event-name">image_generated</span>
+                    </div>
+                    <p class="event-description">Generated image with base64 and MinIO URL</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction outbound">OUTBOUND</span>
+                        <span class="event-name">error</span>
+                    </div>
+                    <p class="event-description">Error message with details</p>
+                </div>
+                <div class="event-card">
+                    <div class="event-header">
+                        <span class="event-direction outbound">OUTBOUND</span>
+                        <span class="event-name">pong</span>
+                    </div>
+                    <p class="event-description">Response to ping keep-alive</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Flow -->
+        <section class="section">
+            <h2 class="section-title">Message Processing Flow</h2>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="flow-number">1</div>
+                    <div class="flow-content">
+                        <h4>Client Request</h4>
+                        <p>User sends message via WebSocket with JWT token and chat_id</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">2</div>
+                    <div class="flow-content">
+                        <h4>Authentication</h4>
+                        <p>JWT token is verified and user_id is extracted</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">3</div>
+                    <div class="flow-content">
+                        <h4>Message Storage</h4>
+                        <p>User message is saved to MongoDB with chat_id</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">4</div>
+                    <div class="flow-content">
+                        <h4>AI Agent Processing</h4>
+                        <p>LangChain agent processes message, may invoke tools (search, system info, etc.)</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">5</div>
+                    <div class="flow-content">
+                        <h4>LLM Inference</h4>
+                        <p>Ollama generates response using deepseek-r1 model</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">6</div>
+                    <div class="flow-content">
+                        <h4>Voice Synthesis (Optional)</h4>
+                        <p>If voice_mode=true, response is converted to audio via ElevenLabs</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">7</div>
+                    <div class="flow-content">
+                        <h4>Response Storage</h4>
+                        <p>Assistant response saved to MongoDB</p>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-number">8</div>
+                    <div class="flow-content">
+                        <h4>Client Response</h4>
+                        <p>Response sent back via WebSocket with text and optional audio</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuration -->
+        <section class="section">
+            <h2 class="section-title">Configuration (Environment Variables)</h2>
+            <table class="endpoints-table">
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Default Value</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="endpoint-path">OLLAMA_MODEL</td>
+                        <td>deepseek-r1</td>
+                        <td>Primary LLM for chat</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">VISION_MODEL</td>
+                        <td>moondream</td>
+                        <td>Vision model for image analysis</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">MONGODB_URL</td>
+                        <td>mongodb://localhost:27017</td>
+                        <td>MongoDB connection string</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">MINIO_ENDPOINT</td>
+                        <td>127.0.0.1:9000</td>
+                        <td>MinIO server address</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">JWT_SECRET_KEY</td>
+                        <td>(generated)</td>
+                        <td>Secret key for JWT signing</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">WEBSOCKET_HOST</td>
+                        <td>localhost</td>
+                        <td>WebSocket server bind address</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">IMAGE_MODEL</td>
+                        <td>stabilityai/sdxl-turbo</td>
+                        <td>Diffusers model for image generation</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">WHISPER_MODEL</td>
+                        <td>tiny</td>
+                        <td>Whisper model size for transcription</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">EDGE_TTS_VOICE</td>
+                        <td>en-US-GuyNeural</td>
+                        <td>Default Edge TTS voice</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">EDGE_TTS_RATE</td>
+                        <td>+10%</td>
+                        <td>Voice speed adjustment</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">EDGE_TTS_PITCH</td>
+                        <td>+0Hz</td>
+                        <td>Voice pitch adjustment</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">LOG_LEVEL</td>
+                        <td>INFO</td>
+                        <td>Logging verbosity level</td>
+                    </tr>
+                    <tr class="table-section-header">
+                        <td colspan="3"><strong>📧 Email Configuration</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">ENCRYPTION_KEY</td>
+                        <td>(generated)</td>
+                        <td>Fernet key for credential encryption</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">GMAIL_SMTP_HOST</td>
+                        <td>smtp.gmail.com</td>
+                        <td>Gmail SMTP server</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">GMAIL_SMTP_PORT</td>
+                        <td>587</td>
+                        <td>Gmail SMTP port (TLS)</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">CLIENT_ID</td>
+                        <td>(required)</td>
+                        <td>Azure AD Application ID (Outlook)</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">TENANT_ID</td>
+                        <td>(required)</td>
+                        <td>Azure AD Tenant ID (Outlook)</td>
+                    </tr>
+                    <tr>
+                        <td class="endpoint-path">SECRET_VALUE</td>
+                        <td>(required)</td>
+                        <td>Azure AD Client Secret (Outlook)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- New Features Section -->
+        <section class="section">
+            <h2 class="section-title">New Features (v2.0)</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔊</div>
+                    <div class="feature-content">
+                        <h4>Edge TTS (Free Voice)</h4>
+                        <p>Replaced ElevenLabs with Microsoft Edge TTS - completely free with 300+ natural voices. Configurable voice, speed, and pitch per user.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-content">
+                        <h4>Multi-Source Search</h4>
+                        <p>Parallel web search across DuckDuckGo, Bing, Google, and Wikipedia. Results deduplicated and scored by credibility.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📧</div>
+                    <div class="feature-content">
+                        <h4>Email Integration</h4>
+                        <p>Full Gmail (IMAP/SMTP) and Outlook (MS Graph) integration with multi-account support, thread view, send/reply, and AI chat per email.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <div class="feature-content">
+                        <h4>User Settings</h4>
+                        <p>Per-user configurable settings stored in MongoDB: voice preferences, AI models, appearance themes, and storage options.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <div class="feature-content">
+                        <h4>Encrypted Credentials</h4>
+                        <p>Email credentials encrypted with Fernet (AES) before storage. Decrypted only in memory during use.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <div class="feature-content">
+                        <h4>Email AI Chat</h4>
+                        <p>Per-email AI conversation with persistent history. Supports markdown rendering, code blocks, and context-aware Q&A.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🎭</div>
+                    <div class="feature-content">
+                        <h4>Voice Mode Prompts</h4>
+                        <p>Separate system prompts for text and voice mode. Voice responses optimized for speech (no URLs read aloud).</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🖼️</div>
+                    <div class="feature-content">
+                        <h4>CSP Image Proxy</h4>
+                        <p>External images in emails proxied to base64 data URLs to bypass Content Security Policy restrictions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Features v2.1 Section -->
+        <section class="section">
+            <h2 class="section-title">New Features (v2.1) - Social Chat</h2>
+            <div class="features-grid">
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">👥</div>
+                    <div class="feature-content">
+                        <h4>Social Chat Platform</h4>
+                        <p>User-to-user messaging with connection requests, real-time chat, file sharing, and AI assistance. A full social experience within Jarvis.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <div class="feature-content">
+                        <h4>User Discovery</h4>
+                        <p>Search users by username, email, or full name with autocomplete. Send connection requests with optional messages.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <div class="feature-content">
+                        <h4>Connection System</h4>
+                        <p>Mutual connection model (like LinkedIn). States: pending_sent, pending_received, connected. Accept/decline with notifications.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <div class="feature-content">
+                        <h4>Real-time Messaging</h4>
+                        <p>WebSocket-based chat with typing indicators, read receipts, message reactions (👍❤️😂), and delivery status.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <div class="feature-content">
+                        <h4>AI in Chat</h4>
+                        <p>Toggle @AI mode in conversations. Prefix with @AI to get AI responses visible to both users. Shared AI assistance.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📎</div>
+                    <div class="feature-content">
+                        <h4>File Sharing</h4>
+                        <p>Share images, PDFs, documents via MinIO storage. Preview images inline, download files. Supports all chat file types.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <div class="feature-content">
+                        <h4>Notifications</h4>
+                        <p>Real-time notification system for connection requests, new messages, and reactions. Unread badges and bell icon.</p>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🟢</div>
+                    <div class="feature-content">
+                        <h4>User Presence</h4>
+                        <p>Online/offline/away status indicators. Last seen timestamps. Status synced across connected users in real-time.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Chat API Endpoints -->
+        <section class="section">
+            <h2 class="section-title">Social Chat API</h2>
+            <table class="api-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="endpoint-header">
+                        <td colspan="3">User Search & Discovery</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/users/search</code></td>
+                        <td>Search users by username, email, or name</td>
+                    </tr>
+                    
+                    <tr class="endpoint-header">
+                        <td colspan="3">Connections</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/connections</code></td>
+                        <td>Get user's connections (friends list)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/connections/requests</code></td>
+                        <td>Get pending connection requests</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/connections/request</code></td>
+                        <td>Send connection request to user</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/connections/{id}/accept</code></td>
+                        <td>Accept connection request</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/connections/{id}/decline</code></td>
+                        <td>Decline connection request</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method delete">DELETE</span></td>
+                        <td><code>/api/social/connections/{user_id}</code></td>
+                        <td>Remove connection (unfriend)</td>
+                    </tr>
+                    
+                    <tr class="endpoint-header">
+                        <td colspan="3">User Chats</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/chats</code></td>
+                        <td>Get all user-to-user chats</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/chats/unread</code></td>
+                        <td>Get total unread message count</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/chats/start/{user_id}</code></td>
+                        <td>Start or get existing chat with user</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/chats/{id}/messages</code></td>
+                        <td>Get messages from a chat</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/chats/{id}/messages</code></td>
+                        <td>Send message in chat</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/chats/{id}/ai</code></td>
+                        <td>Toggle AI assistance for chat</td>
+                    </tr>
+                    
+                    <tr class="endpoint-header">
+                        <td colspan="3">Messages & Reactions</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/messages/{id}/reaction</code></td>
+                        <td>Add reaction to message</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method delete">DELETE</span></td>
+                        <td><code>/api/social/messages/{id}</code></td>
+                        <td>Delete message (soft delete)</td>
+                    </tr>
+                    
+                    <tr class="endpoint-header">
+                        <td colspan="3">Notifications</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/notifications</code></td>
+                        <td>Get user's notifications</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method get">GET</span></td>
+                        <td><code>/api/social/notifications/unread</code></td>
+                        <td>Get unread notification count</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/notifications/{id}/read</code></td>
+                        <td>Mark notification as read</td>
+                    </tr>
+                    <tr>
+                        <td><span class="method post">POST</span></td>
+                        <td><code>/api/social/notifications/read-all</code></td>
+                        <td>Mark all notifications as read</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- WebSocket Events for Social Chat -->
+        <section class="section">
+            <h2 class="section-title">Social Chat WebSocket Events</h2>
+            <div class="ws-events-grid">
+                <div class="ws-event">
+                    <div class="ws-event-type outgoing">↗ user_message</div>
+                    <p>Send a message in user-to-user chat. Includes content, message_type, file, ai_enabled, reply_to.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type incoming">↙ user_message_received</div>
+                    <p>New message received from another user. Contains message object with sender info.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type outgoing">↗ typing</div>
+                    <p>Send typing indicator. Includes is_typing boolean and recipient_id.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type incoming">↙ typing_indicator</div>
+                    <p>Typing indicator from other user. Contains from_user_id and is_typing.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type outgoing">↗ read_receipt</div>
+                    <p>Mark messages as read. Updates unread count and notifies other user.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type incoming">↙ messages_read</div>
+                    <p>Your messages were read by other user. Updates message status UI.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type outgoing">↗ update_status</div>
+                    <p>Update online status (online/offline/away/busy). Broadcast to connections.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type incoming">↙ user_status_changed</div>
+                    <p>Connection's status changed. Updates presence indicator in UI.</p>
+                </div>
+                <div class="ws-event">
+                    <div class="ws-event-type incoming">↙ ai_response_in_chat</div>
+                    <p>AI response when @AI mode enabled. Visible to both users in chat.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+        <!-- v2.2.0 New Features -->
+        <section class="section">
+            <h2 class="section-title">🚀 Version 2.2.0 - New Features & Enhancements</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Collaboration in User Chat</h3>
+                    <p>Users can now invoke AI assistance directly within their conversations. When <code>ai_enabled</code> is true, messages automatically trigger AI responses visible to both participants.</p>
+                    <ul>
+                        <li>Toggle AI mode with Bot button</li>
+                        <li>AI responds to both users in real-time</li>
+                        <li>Messages auto-prefixed with @AI</li>
+                        <li>Full markdown support in responses</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">👤</div>
+                    <h3>Profile Avatar Sync</h3>
+                    <p>User avatars are now automatically synchronized between Settings and Users collections for seamless display across all features.</p>
+                    <ul>
+                        <li>Auto-sync on settings fetch</li>
+                        <li>Avatar visible in connections list</li>
+                        <li>Chat window header shows avatar</li>
+                        <li>Online status indicator overlay</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Notification Modal</h3>
+                    <p>Redesigned notification system with a full-screen modal and JARVIS-themed styling.</p>
+                    <ul>
+                        <li>Moved to header for visibility</li>
+                        <li>Grouped by date (Today, Yesterday, Earlier)</li>
+                        <li>Type-coded icons (connection, message)</li>
+                        <li>Mark as read with hover actions</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Sidebar Dock Layout</h3>
+                    <p>Reorganized sidebar with a compact mode dock and streamlined chat list headers.</p>
+                    <ul>
+                        <li>Mode dock at bottom (4 icon buttons)</li>
+                        <li>New Chat button in AI Chats header</li>
+                        <li>Chat count badge integrated</li>
+                        <li>More space for chat lists</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>JARVIS Logo for AI</h3>
+                    <p>AI responses in user chat now display the iconic JARVIS logo instead of a generic bot icon.</p>
+                    <ul>
+                        <li>Custom animated logo avatar</li>
+                        <li>Glowing cyan effect</li>
+                        <li>Distinct from user avatars</li>
+                        <li>Brand consistency</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <h3>Enhanced Markdown</h3>
+                    <p>Improved markdown rendering for AI responses with full formatting support.</p>
+                    <ul>
+                        <li>Headings with cyan accent</li>
+                        <li>Proper list indentation</li>
+                        <li>Code blocks with syntax highlighting</li>
+                        <li>Blockquotes and links styled</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Smart Time Formatting</h3>
+                    <p>Intelligent timestamp display that adapts to the message age.</p>
+                    <ul>
+                        <li>Conversation list: "now", "5m", "2h", "Yesterday"</li>
+                        <li>Chat window: "2:30 PM", "Yesterday 2:30 PM"</li>
+                        <li>Proper timezone handling</li>
+                        <li>Invalid date protection</li>
+                    </ul>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📜</div>
+                    <h3>Auto-Scroll Chat</h3>
+                    <p>Messages automatically scroll to show the latest content at the bottom.</p>
+                    <ul>
+                        <li>Smooth scroll on new messages</li>
+                        <li>Instant scroll on initial load</li>
+                        <li>Works with AI responses</li>
+                        <li>useEffect-based implementation</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Technical Improvements v2.2.0 -->
+        <section class="section">
+            <h2 class="section-title">🔧 Technical Improvements (v2.2.0)</h2>
+            <table class="endpoint-table">
+                <thead>
+                    <tr>
+                        <th>Area</th>
+                        <th>Change</th>
+                        <th>Impact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>JSON Serialization</strong></td>
+                        <td>Custom datetime serializer for WebSocket messages</td>
+                        <td>Fixes "datetime not JSON serializable" errors</td>
+                    </tr>
+                    <tr>
+                        <td><strong>AI Message Handling</strong></td>
+                        <td>AI assistant can send messages without being a chat participant</td>
+                        <td>Enables AI responses in user-to-user chats</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Avatar Sync</strong></td>
+                        <td>Auto-sync avatar_url from settings to users collection on GET</td>
+                        <td>Avatars visible in social features without manual sync</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CSS Overflow</strong></td>
+                        <td>Changed overflow:hidden to overflow:visible for avatar containers</td>
+                        <td>Status dots no longer clipped</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scroll Behavior</strong></td>
+                        <td>useEffect-based auto-scroll with debounced timing</td>
+                        <td>Reliable scroll to bottom after messages load</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>Jarvis AI Assistant - Backend Architecture Document v2.2</p>
+        <p>Built with ❤️ using FastAPI, LangChain, Ollama, MongoDB, MinIO, Edge TTS, Email APIs, and AI-powered Social Chat</p>
+    </footer>
+</body>
+</html>
